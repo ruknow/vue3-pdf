@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <div class="vue-pdf-content">
+    <div ref="pdfContentRef" class="vue-pdf-content">
       <VuePDF v-for="pageNum in pages" :key="pageNum"
               :pdf="pdf"
               :page="pageNum"
@@ -42,7 +42,7 @@
               :text-layer="showTextLayer"
               :annotation-layer="showAnnotationLayer"
               :annotations-filter="annotationsFilter"
-              :watermark-text="watermarkText"
+              :watermark-text="watermark"
               :watermark-options="watermarkOptions"
               :highlight-text="highlightText"
               :highlight-options="highlightOptions"
@@ -53,7 +53,7 @@
               @annotation="emit('annotation', $event)"
               @highlight="emit('highlight', $event)"
               class="vue-pdf-page">
-        <div>
+        <div class="pdf-page-loading">
           正在加载...
         </div>
       </VuePDF>
@@ -62,8 +62,8 @@
   </div>
 </template>
 
-<script setup lang="ts" name="Vue3PDF">
-import {computed, ref, watch, Ref} from "vue"
+<script setup lang="ts">
+import {computed, ref, watch, Ref, onMounted} from "vue"
 import {
   VuePDF,
   usePDF,
@@ -75,19 +75,23 @@ import {
 } from '@tato30/vue-pdf'
 
 const props = withDefaults(defineProps<{
-      pdf: string,
+      url: string,
       token?: string,
+      fileName?: string,
       showSearch?: boolean,
       showDownload?: boolean,
       showPrint?: boolean,
-      watermarkText?: string
+      watermark?: string,
+      cMapUrl?: string
     }>(), {
-      pdf: '',
+      url: '',
       token: '',
+      fileName: 'filename.pdf',
       showSearch: false,
       showDownload: false,
       showPrint: false,
-      watermarkText: ''
+      watermark: '',
+      cMapUrl: '/cmaps/'
     }
 )
 
@@ -134,36 +138,41 @@ const watermarkOptions = ref({
 })
 
 const options: PDFOptions = {
-  onProgress: ({loaded, total}) => console.log('loaded ', loaded, '/', total),
+  onProgress: ({loaded, total}) => console.debug('loaded ', loaded, '/', total),
   onPassword: undefined,
-  onError: function (error: any) {
-    console.log('error', error)
-  },
+  onError: (error: any) => console.error('error:', error),
   password: '',
 }
 
+const pdfContentRef = ref(null)
 const pdfRef = ref({})
 
-watch([() => props.pdf, () => props.token, () => props.showSearch], (newValues, oldValues) => {
-  if (newValues[1]) {
-    pdfRef.value = {
-      url: newValues[0],
-      withCredentials: true,
-      httpHeaders: {
-        Authorization: 'Bearer ' + newValues[1]
-      },
-      enableXfa: false,
-      cMapUrl: '/cmaps/',
+onMounted(() => {
+  watch([() => props.url, () => props.token, () => props.showSearch], (newValues, oldValues) => {
+    if (pdfContentRef.value) {
+      pdfContentRef.value.scrollTop = 0;
+      pdfContentRef.value.scrollLeft = 0;
     }
-  } else {
-    pdfRef.value = {
-      url: newValues[0],
-      enableXfa: false,
-      cMapUrl: '/cmaps/',
+    if (newValues[1]) {
+      pdfRef.value = {
+        url: newValues[0],
+        withCredentials: true,
+        httpHeaders: {
+          Authorization: 'Bearer ' + newValues[1]
+        },
+        enableXfa: false,
+        cMapUrl: props.cMapUrl || '/cmaps/',
+      }
+    } else {
+      pdfRef.value = {
+        url: newValues[0],
+        enableXfa: false,
+        cMapUrl: props.cMapUrl || '/cmaps/',
+      }
     }
-  }
-  showTextLayer.value = newValues[2] || false
-}, {immediate: true})
+    showTextLayer.value = newValues[2] || false
+  }, {immediate: true})
+})
 
 const intent: Ref<string> = computed(() => {
   return props.showPrint ? 'print' : 'display'
@@ -173,11 +182,11 @@ const fitParent: Ref<boolean> = computed(() => {
   return scale.value <= 0
 })
 
-const filename: Ref<string | undefined> = computed(() => {
-  if (!props.pdf) {
+const filename: Ref<string> = computed(() => {
+  if (!props.fileName) {
     return 'filename.pdf'
   } else {
-    return props.pdf?.split('/')?.pop()
+    return props.fileName
   }
 })
 
@@ -244,7 +253,7 @@ defineExpose({
   min-height: 600px;
   width: 100%;
   height: 100%;
-  margin: 1px;
+  margin: 0;
   border: 1px solid #ccc;
   border-radius: 3px;
 }
@@ -266,6 +275,10 @@ defineExpose({
   border-radius: 3px;
   border: 1px solid #ccc;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.vue-pdf-page .pdf-page-loading {
+  text-align: center;
 }
 
 .vue-pdf-tools {
