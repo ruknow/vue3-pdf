@@ -1,0 +1,54 @@
+{
+  "name": "@ruknow/vue3-pdf",
+  "version": "1.11.50",
+  "description": "PDF component for Vue3",
+  "author": {
+    "name": "ruknow",
+    "url": "https://github.com/ruknow"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://github.com/ruknow/vue3-pdf/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ruknow/vue3-pdf.git"
+  },
+  "type": "module",
+  "keywords": [
+    "pdf",
+    "vue",
+    "viewer"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.umd.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./src/*": "./src/*"
+  },
+  "main": "./dist/index.umd.js",
+  "module": "./dist/index.es.js",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.18",
+    "@tato30/vue-pdf": "^1.11.4"
+  },
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.2"
+  }
+}
