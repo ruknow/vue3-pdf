@@ -144,34 +144,44 @@ const options: PDFOptions = {
   password: '',
 }
 
+function getReqParam() {
+  showTextLayer.value = props.showSearch || false
+
+  let reqParam;
+  if (props.token) {
+    reqParam = {
+      url: props.url,
+      cMapUrl: props.cMapUrl || '/cmaps/',
+      enableXfa: false,
+      withCredentials: true,
+      httpHeaders: {
+        Authorization: 'Bearer ' + props.token
+      }
+    }
+  } else {
+    reqParam = {
+      url: props.url,
+      cMapUrl: props.cMapUrl || '/cmaps/',
+      enableXfa: false,
+    }
+  }
+  return reqParam
+}
+
 const pdfContentRef = ref(null)
-const pdfRef = ref({})
+const pdfRef = ref(getReqParam())
 
 onMounted(() => {
-  watch([() => props.url, () => props.token, () => props.showSearch], (newValues, oldValues) => {
+  watch([() => props.url, () => props.showSearch], (newValues, oldValues) => {
     if (pdfContentRef.value) {
       pdfContentRef.value.scrollTop = 0;
       pdfContentRef.value.scrollLeft = 0;
     }
-    if (newValues[1]) {
-      pdfRef.value = {
-        url: newValues[0],
-        withCredentials: true,
-        httpHeaders: {
-          Authorization: 'Bearer ' + newValues[1]
-        },
-        enableXfa: false,
-        cMapUrl: props.cMapUrl || '/cmaps/',
-      }
-    } else {
-      pdfRef.value = {
-        url: newValues[0],
-        enableXfa: false,
-        cMapUrl: props.cMapUrl || '/cmaps/',
-      }
+
+    if (newValues[0] !== pdfRef.value.url || newValues[1] !== showTextLayer.value) {
+      pdfRef.value = getReqParam()
     }
-    showTextLayer.value = newValues[2] || false
-  }, {immediate: true})
+  })
 })
 
 const intent: Ref<string> = computed(() => {
@@ -180,14 +190,6 @@ const intent: Ref<string> = computed(() => {
 
 const fitParent: Ref<boolean> = computed(() => {
   return scale.value <= 0
-})
-
-const filename: Ref<string> = computed(() => {
-  if (!props.fileName) {
-    return 'filename.pdf'
-  } else {
-    return props.fileName
-  }
 })
 
 const emit = defineEmits<{
@@ -201,12 +203,12 @@ const emit = defineEmits<{
 
 const {pdf, pages, info, download, print} = usePDF(pdfRef, options)
 
-function doDownload(name: string) {
-  download(name || filename.value)
+function doDownload() {
+  download(props.fileName + '.pdf' || 'filename.pdf')
 }
 
-function doPrint(name: string) {
-  print(150, name || filename.value)
+function doPrint() {
+  print(150, props.fileName + '.pdf' || 'filename.pdf')
 }
 
 function zoomIn() {
