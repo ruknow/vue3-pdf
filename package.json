@@ -1,6 +1,6 @@
 {
   "name": "@ruknow/vue3-pdf",
-  "version": "1.11.54",
+  "version": "1.11.55",
   "description": "PDF component for Vue3",
   "author": {
     "name": "ruknow",
@@ -43,7 +43,7 @@
   },
   "peerDependencies": {
     "vue": "^3.5.18",
-    "@tato30/vue-pdf": "^1.11.4"
+    "@tato30/vue-pdf": "^1.11.5"
   },
   "dependencies": {
   },
