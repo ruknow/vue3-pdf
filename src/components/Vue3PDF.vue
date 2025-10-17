@@ -170,6 +170,7 @@ function getReqParam() {
 
 const pdfContentRef = ref(null)
 const pdfRef = ref(getReqParam())
+const {pdf, pages, info, download, print} = usePDF(pdfRef, options)
 
 onMounted(() => {
   watch([() => props.url, () => props.showSearch], (newValues, oldValues) => {
@@ -179,7 +180,11 @@ onMounted(() => {
     }
 
     if (newValues[0] !== pdfRef.value.url || newValues[1] !== showTextLayer.value) {
-      pdfRef.value = getReqParam()
+      if (!newValues[0]) {
+        pdf.value?.destroy()
+      } else {
+        pdfRef.value = getReqParam()
+      }
     }
   })
 })
@@ -200,8 +205,6 @@ const emit = defineEmits<{
   (event: "annotationLoaded", payload: any[]): void;
   (event: "xfaLoaded"): void;
 }>();
-
-const {pdf, pages, info, download, print} = usePDF(pdfRef, options)
 
 function doDownload() {
   download(props.fileName + '.pdf' || 'filename.pdf')
